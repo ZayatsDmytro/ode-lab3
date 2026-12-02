@@ -142,7 +142,7 @@
         if (s.labels) {
           c.textAlign = 'left';
           c.font = '600 15px system-ui, "Segoe UI", sans-serif';
-          pts.forEach((p, i) => c.fillText(s.labels[i], px(p[0]) - 6, py(p[1]) - 20));
+          pts.forEach((p, i) => c.fillText(s.labels[i], px(p[0]) - 6, py(p[1]) + (i === 1 ? 20 : -20)));
         }
         if (s.marker) pts.forEach((p) => marker(c, s.marker, px(p[0]), py(p[1])));
       }
