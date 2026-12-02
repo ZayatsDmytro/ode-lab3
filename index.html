@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Задача Коші: Ейлер, Хойн, РК4 — варіант 14</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Задача Коші</h1>
+    <p class="muted">Лабораторна робота № 3, варіант 14: y′ = x·y², y(0) = 1, [0; 1], y = 2/(2 − x²)</p>
+  </header>
+
+  <section class="panel controls" id="controls" aria-label="Параметри">
+    <div><span class="lbl">Кількість кроків n</span><div class="seg" id="seg-n"><button data-v="5">5</button><button data-v="10">10</button><button data-v="20">20</button></div></div>
+    <div><span class="lbl">Методи</span><div class="checks" id="methods"></div></div>
+    <div><button id="btn-csv">Експорт CSV</button></div>
+  </section>
+
+  <nav role="tablist">
+    <button role="tab" data-tab="task">Задача</button>
+    <button role="tab" data-tab="all">Усі 6 графіків</button>
+    <button role="tab" data-tab="anim">Анімація</button>
+    <button role="tab" data-tab="order">Порядок точності</button>
+    <button role="tab" data-tab="stab">Стійкість</button>
+    <button role="tab" data-tab="lotka">Хижак–жертва</button>
+  </nav>
+
+  <main>
+    <div id="tab-task">
+      <section class="panel"><h2 id="title-task"></h2><div class="scroll"><table class="left" id="table-task"></table></div></section>
+      <div class="grid2">
+        <section class="panel"><h2>Розв’язок</h2><canvas id="chart-sol"></canvas></section>
+        <section class="panel" id="err-panel"><h2>Похибка</h2><canvas id="chart-err"></canvas></section>
+      </div>
+      <div class="legend panel" id="legend-task"></div>
+      <details class="panel" id="own"><summary>Інша задача</summary>
+        <form id="form">
+          <div class="row">
+            <label>f(x, y) <input id="in-f" value="x*y^2"></label>
+            <label>Точний y(x), якщо відомий <input id="in-exact" value="2/(2-x^2)"></label>
+            <label>x₀ <input id="in-x0" value="0" size="5"></label>
+            <label>y₀ <input id="in-y0" value="1" size="5"></label>
+            <label>Кінець <input id="in-x1" value="1" size="5"></label>
+            <label>n <input id="in-n" value="5" size="5"></label>
+          </div>
+          <p class="muted">Дозволено: + − * / ^, дужки, x, y, pi, e, sin, cos, tan, exp, ln, sqrt, abs.</p>
+          <div class="row"><button class="primary">Розв’язати</button><button type="button" id="btn-variant">Варіант 14</button><span id="form-msg" class="err" role="status"></span></div>
+        </form>
+      </details>
+      <details class="panel"><summary>Значення у вузлах</summary><div class="scroll"><table id="table-nodes"></table></div></details>
+    </div>
+
+    <div id="tab-all" hidden>
+      <section class="panel"><h2 id="title-all"></h2><div class="legend" id="legend-all"></div></section>
+      <div class="grid3">
+        <section class="panel"><h2>Розв’язок, n = 5</h2><canvas id="sol-5"></canvas></section>
+        <section class="panel"><h2>Розв’язок, n = 10</h2><canvas id="sol-10"></canvas></section>
+        <section class="panel"><h2>Розв’язок, n = 20</h2><canvas id="sol-20"></canvas></section>
+        <section class="panel"><h2>Похибка, n = 5</h2><canvas id="err-5"></canvas></section>
+        <section class="panel"><h2>Похибка, n = 10</h2><canvas id="err-10"></canvas></section>
+        <section class="panel"><h2>Похибка, n = 20</h2><canvas id="err-20"></canvas></section>
+      </div>
+      <section class="panel"><div class="scroll"><table id="table-all"></table></div></section>
+    </div>
+
+    <div id="tab-anim" hidden>
+      <section class="panel">
+        <div class="row">
+          <label>Метод <select id="anim-method"></select></label>
+          <button class="primary" id="btn-play">Старт</button>
+          <button id="btn-prev" aria-label="Попередній кадр">‹</button>
+          <button id="btn-next" aria-label="Наступний кадр">›</button>
+          <button id="btn-reset">Спочатку</button>
+          <label>Кадрів/с <input type="range" id="anim-speed" min="1" max="30" value="3"></label>
+        </div>
+        <input type="range" id="anim-pos" min="0" value="0" aria-label="Кадр">
+        <p><span id="anim-step" class="muted"></span> <strong id="anim-text"></strong> <span id="anim-note" class="muted"></span></p>
+        <canvas id="anim-chart" style="height:440px"></canvas>
+        <div class="legend" id="legend-anim"></div>
+      </section>
+    </div>
+
+    <div id="tab-order" hidden>
+      <p id="order-note" class="note warn" hidden>Порядок можна виміряти лише тоді, коли задано точний розв’язок.</p>
+      <section class="panel" id="order-chart"><h2>Максимальна похибка від кількості кроків</h2><canvas id="chart-order"></canvas><div class="legend" id="legend-order"></div></section>
+      <section class="panel"><div class="scroll"><table class="left" id="table-order"></table></div></section>
+    </div>
+
+    <div id="tab-stab" hidden>
+      <section class="panel"><h2>Метод Ейлера для y′ = −20y, y(0) = 1</h2>
+        <p>Крок множить розв’язок на 1 − 20h. Метод стійкий, якщо |1 − 20h| ≤ 1, тобто h ≤ 0,1.</p></section>
+      <div class="grid3">
+        <section class="panel"><h2>n = 5: множник −3, вибух</h2><canvas id="stab-5"></canvas></section>
+        <section class="panel"><h2>n = 10: множник −1, коливання</h2><canvas id="stab-10"></canvas></section>
+        <section class="panel"><h2>n = 20: множник 0, без коливань</h2><canvas id="stab-20"></canvas></section>
+      </div>
+      <p class="muted">Темна лінія — точний розв’язок e^(−20x), помаранчева — метод Ейлера.</p>
+    </div>
+
+    <div id="tab-lotka" hidden>
+      <section class="panel"><h2>Модель Лотки–Вольтерри, РК4</h2>
+        <p class="muted">x′ = αx − βxy (жертви), y′ = δxy − γy (хижаки)</p>
+        <form id="lv-form" class="row">
+          <label>α <input id="lv-a" value="1" size="5"></label><label>β <input id="lv-b" value="0,1" size="5"></label>
+          <label>δ <input id="lv-d" value="0,075" size="5"></label><label>γ <input id="lv-g" value="1,5" size="5"></label>
+          <label>x₀ <input id="lv-x" value="10" size="5"></label><label>y₀ <input id="lv-y" value="5" size="5"></label>
+          <label>T <input id="lv-t" value="30" size="5"></label><label>n <input id="lv-n" value="3000" size="5"></label>
+          <button class="primary">Побудувати</button>
+        </form>
+        <p id="lv-msg" class="muted" role="status"></p>
+      </section>
+      <div class="grid2">
+        <section class="panel"><h2>Чисельність у часі</h2><canvas id="lv-time"></canvas>
+          <div class="legend"><span><i class="sw dot" style="--c:var(--c-rk4)"></i>Жертви</span><span><i class="sw dot" style="--c:var(--c-euler)"></i>Хижаки</span></div></section>
+        <section class="panel"><h2>Фазовий портрет</h2><canvas id="lv-phase"></canvas>
+          <div class="legend"><span><i class="sw dot" style="--c:var(--c-extra)"></i>Початок</span><span><i class="sw cross" style="--c:var(--c-exact)"></i>Рівновага</span></div></section>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/methods.js"></script>
+  <script src="js/analysis.js"></script>
+  <script src="js/expression.js"></script>
+  <script src="js/plot.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
