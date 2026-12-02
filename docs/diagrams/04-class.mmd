@@ -1,0 +1,41 @@
+classDiagram
+  class StepStrategy {
+    <<abstract>>
+    +key
+    +name
+    +order
+    +step(f, x, y, h)*
+  }
+  class EulerStrategy
+  class HeunStrategy
+  class RungeKutta4Strategy
+  class OdeSolver {
+    +StepStrategy strategy
+    +setStrategy(strategy)
+    +solve(problem, n, onStep)
+  }
+  class CauchyProblem {
+    +f
+    +number x0
+    +number x1
+    +number[] y0
+    +exact
+    +scalar(p)$ CauchyProblem
+  }
+  class Chart {
+    +draw(spec)
+  }
+  class Player {
+    +load(count)
+    +seek(i)
+    +play()
+    +pause()
+  }
+  StepStrategy <|-- EulerStrategy
+  StepStrategy <|-- HeunStrategy
+  StepStrategy <|-- RungeKutta4Strategy
+  OdeSolver o-- StepStrategy : стратегія
+  OdeSolver ..> CauchyProblem
+  Main ..> OdeSolver
+  Main --> Chart
+  Main --> Player

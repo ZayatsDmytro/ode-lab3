@@ -1,0 +1,26 @@
+sequenceDiagram
+  actor U as Користувач
+  participant M as main.js
+  participant A as analysis.js
+  participant O as OdeSolver
+  participant T as StepStrategy
+  participant C as Chart
+  U->>M: обирає n і методи
+  loop для кожного обраного методу
+    M->>A: runMethod(problem, key, n)
+    A->>O: solve(problem, n)
+    loop n кроків
+      O->>T: step(f, x, y, h)
+      T-->>O: y, stages
+    end
+    alt значення скінченні
+      O-->>A: xs, ys
+      A-->>M: похибки, час
+    else переповнення
+      O-->>A: xs, ys, failed
+      A-->>M: failed
+    end
+  end
+  M->>C: draw(розв'язок), draw(похибка)
+  C->>C: axisBounds: min і max
+  C-->>U: графіки й таблиця
