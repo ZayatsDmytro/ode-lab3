@@ -5,11 +5,23 @@ require('../js/analysis.js');
 
 for (const [key, order] of [['euler', 1], ['heun', 2], ['rk4', 4]]) {
   test(`${key}: e(h)/e(h/2) прямує до 2^${order}`, () => {
-    const t = S.orderTable(S.variant14(), key, [40, 80, 160]);
-    assert.ok(Math.abs(t[2].ratio / 2 ** order - 1) < 0.08, String(t[2].ratio));
+    const t = S.orderTable(S.variant14(), key, [80, 160, 320]);
+    assert.ok(Math.abs(t[2].ratioMax / 2 ** order - 1) < 0.08, String(t[2].ratioMax));
     assert.strictEqual(S.strategies.get(key).order, order);
   });
 }
+
+test('РК4 на y′ = y: відношення близьке до 16 уже на малих n', () => {
+  const p = S.CauchyProblem.scalar({ f: (x, y) => y, x0: 0, x1: 1, y0: 1, exact: Math.exp });
+  const t = S.orderTable(p, 'rk4', [10, 20, 40]);
+  assert.ok(Math.abs(t[2].ratio - 16) < 0.7, String(t[2].ratio));
+});
+
+test('варіант 14: похибка РК4 в кінці змінює знак, тому відношення в одній точці не показове', () => {
+  const p = S.variant14();
+  const signed = (n) => S.runMethod(p, 'rk4', n).ys[n][0] - p.exact(1);
+  assert.ok(signed(40) < 0 && signed(80) > 0);
+});
 
 test('тест порядку виявляє хибний РК4 (h замість h/2 у k₂ і k₃)', () => {
   class BadRk4 extends S.StepStrategy {

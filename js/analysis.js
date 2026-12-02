@@ -30,7 +30,8 @@
     });
   }
 
-  /** Відношення e(h)/e(h/2) для послідовності n з подвоєнням; e — похибка в кінцевій точці. */
+  /** Відношення e(h)/e(h/2) для послідовності n з подвоєнням; ratio — за похибкою в кінці, ratioMax — за максимальною.
+   *  На варіанті 14 похибка РК4 в точці x = 1 змінює знак при n ≈ 60, тому надійнішою є ratioMax. */
   function orderTable(problem, key, ns) {
     const runs = ns.map((n) => runMethod(problem, key, n, false));
     return runs.map((r, i) => ({

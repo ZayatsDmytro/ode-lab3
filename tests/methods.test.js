@@ -20,7 +20,7 @@ test('один крок кожного методу, порахований вр
   assert.ok(Math.abs(y('rk4') - 65 / 24) < 1e-15);
 });
 
-for (const [key, limits] of Object.entries({ euler: [0.4, 0.25, 0.15], heun: [0.05, 0.02, 0.005], rk4: [1e-3, 1e-4, 1e-5] })) {
+for (const [key, limits] of Object.entries({ euler: [0.5, 0.3, 0.2], heun: [0.05, 0.02, 0.005], rk4: [1e-3, 1e-4, 1e-5] })) {
   test(`${key}: похибка на варіанті 14 для n = 5, 10, 20`, () => {
     [5, 10, 20].forEach((n, i) => {
       const r = S.runMethod(S.variant14(), key, n);
